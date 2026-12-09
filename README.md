@@ -2,6 +2,14 @@
 
 中国大学MOOC（icourse163）的学习时长自动化工具。带独立桌面窗口，课程、目标时长、并行数都在界面上配，跑完自动出对账截图。
 
+## 直接下载（Windows，免安装）
+
+**[⬇ 点这里下载 mooc-helper-v1.0.0-win64.zip（58.8 MB）](https://github.com/88youyang88-boop/mooc-helper/releases/latest/download/mooc-helper-v1.0.0-win64.zip)**
+
+下载后 → 解压 → 双击 `挂课宝.exe` → ①登录 → ②找课 → ③开始挂课。
+
+不需要装 Python，不需要装浏览器（走系统自带的 Edge，Win10/11 都有）。
+
 ![界面](docs/ui.png)
 
 ## 特点
