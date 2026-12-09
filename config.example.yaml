@@ -1,0 +1,52 @@
+# ===== 挂课宝（mooc-auto）配置 =====
+# 复制成 config.yaml 后改这里；config.yaml 已被 .gitignore 忽略。
+
+base_url: https://www.icourse163.org
+
+account:
+  # 登录后落地的浏览器会话（含 cookie / localStorage），login 子命令生成
+  storage_state: state/account.json
+  # 首次过滑块验证时设 false 让人工点一下；稳定后可改 true
+  headless: false
+
+browser:
+  channel: chrome        # chrome / msedge / 留空用自带 chromium
+  slow_mo: 0
+  locale: zh-CN
+  viewport:
+    width: 1600
+    height: 900
+  user_agent: null       # null = 用浏览器默认
+
+play:
+  # safe=1.0x  fast=2.0x  turbo=8.0x ；speed 显式填写则覆盖 mode
+  mode: fast
+  speed: null
+  mute: true
+  # 每 N 秒派发一次鼠标移动/滚轮，防「长时间未操作」弹窗
+  keep_alive_seconds: 45
+  # 进度 N 秒不推进则判定卡死，重载该节
+  stall_timeout: 120
+  # 单节最长挂多久（防死循环），秒
+  max_seconds_per_section: 3600
+  # 单节失败重试次数
+  section_retry: 2
+  # 跳过本地已记录的完成节
+  skip_finished: true
+
+targets:
+  total_hours: 11.5          # 5 门合计下限
+  per_course_min_hours: 2.25 # 每门下限（2h15m）
+
+# 填 5 门课。term_url 从浏览器地址栏复制：https://www.icourse163.org/learn/XXX-YYY?tid=ZZZ#/learn/announce
+courses:
+  - name: 理解马克思
+    term_url: "https://www.icourse163.org/learn/REPLACE-1?tid=1#/learn/announce"
+  - name: 马克思主义经典著作领读
+    term_url: "https://www.icourse163.org/learn/REPLACE-2?tid=2#/learn/announce"
+  - name: 马克思主义哲学史
+    term_url: "https://www.icourse163.org/learn/REPLACE-3?tid=3#/learn/announce"
+  - name: 马克思主义中国化原著导读
+    term_url: "https://www.icourse163.org/learn/REPLACE-4?tid=4#/learn/announce"
+  - name: 21世纪国外马克思主义哲学若干重大问题研究
+    term_url: "https://www.icourse163.org/learn/REPLACE-5?tid=5#/learn/announce"

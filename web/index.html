@@ -1,0 +1,756 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>挂课宝 · 慕课时长助手</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --line:#e3e8f0; --text:#1a2233;
+    --muted:#6b7688; --accent:#2f6feb; --accent-d:#1f56c4;
+    --green:#12a150; --red:#d93025; --amber:#c77700;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px rgba(16,24,40,.07);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:14px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    padding:28px 20px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  .logo-img{width:42px;height:42px;border-radius:12px;flex:none;box-shadow:0 4px 14px rgba(47,111,235,.28)}\n  .logo{
+    width:40px;height:40px;border-radius:11px;flex:none;
+    background:linear-gradient(135deg,#2f6feb,#12a150);
+    display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;
+    box-shadow:0 4px 12px rgba(47,111,235,.28);
+  }
+  h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:1px}
+  .grow{flex:1}
+  .badge{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;box-shadow:var(--shadow);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#aab4c4}
+  .dot.run{background:var(--green);animation:pulse 1.6s infinite}
+  .dot.err{background:var(--red)}
+  .dot.done{background:var(--accent)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .grid{display:grid;grid-template-columns:1fr 336px;gap:18px;align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;transition:box-shadow .2s}\n  .card:hover{box-shadow:0 2px 4px rgba(16,24,40,.05),0 14px 38px rgba(16,24,40,.09)}
+  .card h2{
+    font-size:13.5px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line);
+    font-weight:650;display:flex;align-items:center;gap:8px;color:#2b3648;
+  }
+  .card h2 .hint{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)}
+  .body{padding:16px 18px}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:0 8px 8px}
+  td{padding:4px 8px;vertical-align:middle}
+  td:first-child{padding-left:0}
+  input[type=text],input[type=number]{
+    width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+    font:inherit;font-size:13px;background:#fbfcfe;transition:.15s;
+  }
+  input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(47,111,235,.12)}
+  input::placeholder{color:#a6b0c0}
+  .w-name{min-width:150px}
+  .w-url{min-width:200px}
+  .w-min{width:86px}
+
+  button{
+    font:inherit;font-weight:600;border-radius:9px;border:1px solid var(--line);
+    background:#fff;color:var(--text);padding:9px 15px;cursor:pointer;transition:.15s;
+    display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  }
+  button:hover{border-color:#c9d3e3;background:#f7f9fc}
+  button:active{transform:translateY(1px)}
+  button.primary{background:linear-gradient(135deg,#2f6feb,#2560d8);border-color:#2560d8;color:#fff;box-shadow:0 4px 12px rgba(47,111,235,.28)}
+  button.primary:hover{background:linear-gradient(135deg,#2a63d6,#1f56c4);border-color:#1f56c4}
+  button.danger{color:var(--red);border-color:#f2c9c6}
+  button.danger:hover{background:#fdf3f2}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .icon-btn{padding:6px 9px;border:none;background:transparent;color:#9aa4b4;font-size:15px}
+  .icon-btn:hover{color:var(--red);background:#fdf3f2}
+
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  label.lbl{display:block;font-size:12.5px;color:#4a5567;font-weight:600;margin-bottom:6px}
+  .switch{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+  .switch input{display:none}
+  .track{width:40px;height:23px;border-radius:999px;background:#cdd5e2;position:relative;transition:.18s;flex:none}
+  .track::after{content:"";position:absolute;top:2.5px;left:2.5px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{transform:translateX(17px)}
+  .switch .txt{font-size:13px}
+
+  .prog{margin-bottom:14px}
+  .prog:last-child{margin-bottom:0}
+  .prog .top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;gap:10px}
+  .prog .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prog .val{color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+  .bar{height:8px;border-radius:999px;background:#eef2f8;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#2f6feb,#12a150);transition:width .5s ease}
+  .prog .sec{font-size:11.5px;color:#98a2b3;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  #log .empty{color:#6b7688}
+  #kpiRow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .kpi{background:linear-gradient(180deg,#f7f9fd,#f1f5fb);border:1px solid var(--line);
+       border-radius:12px;padding:12px 14px;text-align:center}
+  .kpi .k{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .kpi .v{font-size:24px;font-weight:700;color:#1d2b45;font-variant-numeric:tabular-nums;line-height:1.2}
+  .kpi .u{font-size:11.5px;color:#98a2b3}
+  .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:6px}
+  .shot{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fbfcfe}
+  .shot img{display:block;width:100%;cursor:zoom-in}
+  .shot .cap{padding:7px 10px;font-size:12px;color:#4a5567;border-top:1px solid var(--line);
+             display:flex;justify-content:space-between;gap:8px}
+  .shot .cap b{color:var(--text)}
+  table.rep{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13px}
+  table.rep th{background:#f4f7fc;text-align:left;padding:8px 10px;font-size:12px;color:#4a5567;
+               border-bottom:1px solid var(--line)}
+  table.rep td{padding:8px 10px;border-bottom:1px solid #eef1f6}
+  table.rep tr:last-child td{border-bottom:none}
+  .ok-tag{color:var(--green);font-weight:600}
+  .bad-tag{color:var(--red);font-weight:600}
+  #log{
+    background:#12161f;color:#c9d3e3;border-radius:10px;padding:12px 14px;
+    height:290px;overflow:auto;font:12px/1.65 ui-monospace,Consolas,"Courier New",monospace;
+    white-space:pre-wrap;word-break:break-all;
+  }
+  #log .t{color:#5f6b80;margin-right:8px}
+  #log .ok{color:#5adf8f}
+  #log .err{color:#ff7b72}
+  #log .warn{color:#ffc65c}
+  .empty{color:#a6b0c0;font-size:12.5px;text-align:center;padding:18px 0}
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);
+    background:#1f2733;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.22s;box-shadow:0 10px 30px rgba(0,0,0,.22);z-index:9;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .foot{color:#9aa4b4;font-size:11.5px;text-align:center;margin-top:24px;line-height:1.7}
+  kbd{background:#eef2f8;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo-img" src="/assets/icon.png" alt="挂课宝">
+    <div>
+      <h1>挂课宝 · 慕课时长助手</h1>
+      <div class="sub">自动播放 · 断点续挂 · 学习时长对账</div>
+    </div>
+    <div class="grow"></div>
+    <div class="badge"><span class="dot" id="dot"></span><span id="statusText">空闲</span></div>
+    <div class="badge" id="timerBox" style="display:none">⏱ <span id="timer">00:00</span></div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <!-- 课程 -->
+      <div class="card" style="margin-bottom:18px">
+        <h2>课程与要求 <span class="hint">每门课单独设目标时长</span></h2>
+        <div class="body">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:26%">课程名称</th>
+                <th>学习页地址（浏览器地址栏整条复制）</th>
+                <th style="width:118px">上限(分钟，可空)</th>
+                <th style="width:40px"></th>
+              </tr>
+            </thead>
+            <tbody id="courseBody"></tbody>
+          </table>
+          <div class="row" style="margin-top:14px">
+            <button id="addRow">+ 添加课程</button>
+            <button id="fillDemo">填入示例课程名</button>
+            <div class="grow"></div>
+            <span class="sub" id="sumTip"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 进度 -->
+      <div class="card" style="margin-bottom:18px">
+        <h2>进度 <span class="hint" id="progHint"></span></h2>
+        <div class="body">
+          <div id="kpiRow" style="display:none">
+            <div class="kpi"><div class="k">已完成</div><div class="v" id="kpiDone">0</div><div class="u">分钟</div></div>
+            <div class="kpi"><div class="k">还差</div><div class="v" id="kpiLeft">0</div><div class="u">分钟</div></div>
+            <div class="kpi"><div class="k">完成度</div><div class="v" id="kpiPct">0</div><div class="u">%</div></div>
+            <div class="kpi"><div class="k">预计还需</div><div class="v" id="kpiEta">--</div><div class="u">小时</div></div>
+          </div>
+          <div id="totalBox" style="display:none;margin-bottom:16px">
+            <div class="prog">
+              <div class="top"><span class="nm">总进度</span>
+                <span class="val" id="totalVal">0 / 0 分钟</span></div>
+              <div class="bar"><i id="totalBar" style="width:0%"></i></div>
+              <div class="sec" id="totalRate" style="margin-top:5px"></div>
+            </div>
+          </div>
+          <div id="progressBody"><div class="empty">尚未开始</div></div>
+        </div>
+      </div>
+
+      <!-- 报告 -->
+      <div class="card" id="reportCard" style="margin-bottom:18px; display:none">
+        <h2>学习时长报告 <span class="hint" id="reportHint"></span></h2>
+        <div class="body">
+          <div id="reportTable"></div>
+          <div id="reportShots" class="shots"></div>
+        </div>
+      </div>
+
+      <!-- 日志 -->
+      <div class="card">
+        <h2>运行日志 <span class="hint" id="logHint"></span></h2>
+        <div class="body"><div id="log"><span class="t">--:--:--</span>等待任务…</div></div>
+      </div>
+    </div>
+
+    <!-- 右侧 -->
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <h2>操作</h2>
+        <div class="body" style="display:flex;flex-direction:column;gap:10px">
+          <button id="btnLogin">① 登录（弹出浏览器）</button>
+          <button id="btnDiscover">② 按名字自动找课</button>
+          <button id="btnRun" class="primary">③ 开始挂课</button>
+          <button id="btnSync">④ 同步平台学习时长</button>
+          <button id="btnReport">⑤ 生成报告与截图</button>
+          <button id="btnStop" class="danger" disabled>停止</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>设置</h2>
+        <div class="body">
+          <div class="field">
+            <label class="lbl">播放倍速</label>
+            <div class="row" style="gap:8px">
+              <button class="speed" data-v="1">1.0x</button>
+              <button class="speed" data-v="1.5">1.5x</button>
+              <button class="speed" data-v="2">2.0x</button>
+            </div>
+            <div class="sub" style="margin-top:6px">实测 2x 不加速平台计时，建议保持 1.0x</div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">并行标签页（同时挂几节，可跨课程）</label>
+            <div class="row" style="gap:8px; align-items:center">
+              <input type="number" id="setPar" min="1" max="16" step="1" value="1"
+                     style="width:96px">
+              <button class="par" data-v="2">2</button>
+              <button class="par" data-v="4">4</button>
+              <button class="par" data-v="6">6</button>
+              <button class="par" data-v="8">8</button>
+            </div>
+            <div class="sub" style="margin-top:6px">
+              队列按课程轮流分配，开几个就有几节同时播（可跨课程）。
+              每个标签页都在解码视频，8 个以上吃 CPU 和内存；太高也更容易被平台风控。
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="switch">
+              <input type="checkbox" id="setHeadless"><span class="track"></span>
+              <span class="txt">后台静默运行（不显示浏览器窗口）</span>
+            </label>
+          </div>
+          <div class="field">
+            <label class="switch">
+              <input type="checkbox" id="setMute"><span class="track"></span>
+              <span class="txt">静音播放</span>
+            </label>
+          </div>
+          <div class="field">
+            <label class="switch">
+              <input type="checkbox" id="setSkip"><span class="track"></span>
+              <span class="txt">跳过已挂完的小节</span>
+            </label>
+          </div>
+          <div class="field">
+            <label class="lbl">合计目标（小时，只算下面这几门）</label>
+            <input type="number" id="setTotal" step="0.5" min="0.5" value="11.5">
+          </div>
+          <div class="field">
+            <label class="lbl">每门上限（分钟，留空 = 不限单门）</label>
+            <input type="number" id="setPerMin" step="10" min="0" value="0">
+            <div class="sub" style="margin-top:6px">留空即可：只看上面「合计目标」，这 5 门加起来够 11.5 小时就停</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">
+        快捷键 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 开始挂课<br>
+        每节课的「学习时长」可实时查看已学时长
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+let CFG = {settings:{}, courses:[]};
+let SPEED = 1;
+let PAR = 1;
+let running = false;
+let lastLogLen = -1;
+const LIVE = { sample: null, rate: 0 };
+let pollTimer = null;
+
+/* ---------------- 提示 ---------------- */
+let toastTimer = null;
+function toast(msg, ms = 2600){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+}
+
+/* ---------------- 课程表 ---------------- */
+function rowEl(c){
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="text" class="c-name w-name" placeholder="课程名称"></td>
+    <td><input type="text" class="c-url w-url" placeholder="https://www.icourse163.org/learn/...?tid=...#/learn/announce"></td>
+    <td><input type="number" class="c-min w-min" min="0" step="10" placeholder="不限"></td>
+    <td><button class="icon-btn del" title="删除">✕</button></td>`;
+  tr.querySelector(".c-name").value = c.name || "";
+  tr.querySelector(".c-url").value = c.term_url || "";
+  tr.querySelector(".c-min").value = c.target_minutes ? c.target_minutes : "";
+  tr.querySelector(".del").onclick = () => { tr.remove(); collect(); };
+  tr.querySelectorAll("input").forEach(i => i.addEventListener("input", collect));
+  return tr;
+}
+
+function renderCourses(){
+  const body = $("#courseBody");
+  body.innerHTML = "";
+  (CFG.courses || []).forEach(c => body.appendChild(rowEl(c)));
+  if (!body.children.length) collect();
+  updateSum();
+}
+
+function collect(){
+  const rows = $$("#courseBody tr");
+  CFG.courses = rows.map(tr => ({
+    name: tr.querySelector(".c-name").value.trim(),
+    term_url: tr.querySelector(".c-url").value.trim(),
+    target_minutes: Number(tr.querySelector(".c-min").value) || 0,
+  }));
+  updateSum();
+  return CFG.courses;
+}
+
+function updateSum(){
+  const totalH = Number($("#setTotal").value) || 0;
+  const filled = CFG.courses.filter(c => c.term_url).length;
+  $("#sumTip").textContent = `${CFG.courses.length} 门 · 已定位 ${filled} 门 · 合计目标 ${totalH} 小时`;
+}
+
+/* ---------------- 设置 ---------------- */
+function applySettings(s){
+  SPEED = Number(s.speed || 1);
+  PAR = Number(s.parallel || 1);
+  $("#setHeadless").checked = !!s.headless;
+  $("#setMute").checked = s.mute !== false;
+  $("#setSkip").checked = s.skip_finished !== false;
+  $("#setTotal").value = s.total_hours ?? 11.5;
+  $("#setPerMin").value = s.per_course_minutes ?? 0;
+  $("#setPar").value = PAR;
+  markSpeed(); markPar();
+}
+
+function markSpeed(){
+  $$(".speed").forEach(b => {
+    const on = Math.abs(Number(b.dataset.v) - SPEED) < 0.01;
+    b.classList.toggle("primary", on);
+  });
+}
+
+function markPar(){
+  const inp = $("#setPar");
+  if (inp && Number(inp.value) !== PAR) inp.value = PAR;
+  $$(".par").forEach(b => {
+    const on = Number(b.dataset.v) === PAR;
+    b.classList.toggle("primary", on);
+  });
+}
+
+function readSettings(){
+  return {
+    headless: $("#setHeadless").checked,
+    speed: SPEED,
+    mute: $("#setMute").checked,
+    skip_finished: $("#setSkip").checked,
+    total_hours: Number($("#setTotal").value) || 11.5,
+    per_course_minutes: Number($("#setPerMin").value) || 0,
+    parallel: PAR,
+    keep_alive_seconds: 45,
+  };
+}
+
+function payload(){
+  return { settings: readSettings(), courses: collect() };
+}
+
+/* ---------------- 与服务端 ---------------- */
+async function getConfig(){
+  const r = await fetch("/api/config");
+  CFG = await r.json();
+  applySettings(CFG.settings || {});
+  renderCourses();
+}
+
+async function post(url, extra = {}){
+  const r = await fetch(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(Object.assign(payload(), extra)),
+  });
+  let j = {};
+  try { j = await r.json(); } catch(e){}
+  return {ok: r.ok && j.ok !== false, data: j};
+}
+
+async function poll(){
+  let st;
+  try {
+    const r = await fetch("/api/state");
+    st = await r.json();
+  } catch(e){ return; }
+  renderState(st);
+}
+
+/* ---------------- 渲染状态 ---------------- */
+const STATUS_MAP = {
+  idle:    ["空闲", ""],
+  running: ["运行中", "run"],
+  stopping:["正在停止", "run"],
+  done:    ["已完成", "done"],
+  error:   ["出错", "err"],
+};
+
+function renderState(st){
+  running = ["running","stopping"].includes(st.status);
+  const [txt, cls] = STATUS_MAP[st.status] || ["空闲", ""];
+  $("#statusText").textContent = st.message ? `${txt} · ${st.message}` : txt;
+  $("#dot").className = "dot " + cls;
+
+  $("#btnRun").disabled = running;
+  $("#btnLogin").disabled = running;
+  $("#btnDiscover").disabled = running;
+  $("#btnReport").disabled = running;
+  $("#btnStop").disabled = !running;
+
+  const tb = $("#timerBox");
+  if (running || st.elapsed > 0){
+    tb.style.display = "";
+    const s = Math.max(0, Math.floor(st.elapsed || 0));
+    $("#timer").textContent = `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+  } else tb.style.display = "none";
+
+  // 进度
+  const pb = $("#progressBody");
+  const keys = Object.keys(st.progress || {});
+  if (keys.length){
+    pb.innerHTML = "";
+    // 先把总量算好，下面的每门课要用
+    const totalMin = keys.reduce((s, k) => s + Number((st.progress[k] || {}).minutes || 0), 0);
+    const srvSum = keys.reduce((s, k) => s + Number((st.progress[k] || {}).server || 0), 0);
+    const goal = Number(st.goal_minutes || 0) ||
+                 Number((CFG.settings && CFG.settings.total_hours) || 11.5) * 60;
+    const live = Math.max(Number(st.live_total || 0), srvSum, totalMin);
+
+    keys.forEach(k => {
+      const p = st.progress[k] || {};
+      const mins = Number(p.minutes || 0);
+      const cap = Number(p.target || 0);
+      const srv = (p.server === undefined || p.server === null) ? null : Number(p.server);
+      const target = cap > 0 ? cap : mins;
+      const lt = Number(p.lessons_total || 0);
+      const ld = Number(p.lessons_done || 0);
+      const pct = cap > 0
+        ? Math.min(100, (srv !== null ? srv : mins) / cap * 100)
+        : (lt ? Math.min(100, ld / lt * 100)
+              : (srv !== null && goal ? Math.min(100, srv / goal * 100) : 0));
+      const div = document.createElement("div");
+      div.className = "prog";
+      div.innerHTML = `
+        <div class="top"><span class="nm">${esc(k)}</span>
+          <span class="val">${srv !== null ? `平台 <b>${srv}</b> 分钟` : `${Math.floor(mins)} 分 ${String(Math.round((mins % 1) * 60)).padStart(2, "0")} 秒`}${cap > 0 ? ` / ${cap.toFixed(0)}` : ""}</span></div>
+        <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+        <div class="sec">${p.lessons_total ? `已完成 ${p.lessons_done || 0}/${p.lessons_total} 节 · ` : ""}${esc(p.section || "")}${p.progress ? " · 课时 " + esc(p.progress) : ""}</div>`;
+      pb.appendChild(div);
+    });
+    const totalMin2 = totalMin;
+    if (running || live > 0){
+      $("#totalBox").style.display = "";
+      const mm = Math.floor(live);
+      const ss = Math.round((live - mm) * 60);
+      $("#totalVal").textContent =
+        `${mm} 分 ${String(ss).padStart(2, "0")} 秒 / ${goal.toFixed(0)} 分钟`;
+      $("#totalBar").style.width = Math.min(100, goal ? live / goal * 100 : 0).toFixed(2) + "%";
+      // 爬升速度：最近 15 秒涨了多少
+      const now = Date.now();
+      if (!LIVE.sample || now - LIVE.sample.t > 15000){
+        if (LIVE.sample && now > LIVE.sample.t){
+          const dv = live - LIVE.sample.v;
+          const dt = (now - LIVE.sample.t) / 60000;
+          LIVE.rate = dt > 0 ? dv / dt : 0;
+        }
+        LIVE.sample = { t: now, v: live };
+      }
+      if (LIVE.rate > 0){
+        $("#totalRate").textContent = `每分钟涨 ${LIVE.rate.toFixed(1)} 分钟`;
+      }
+      // 数据看板
+      $("#kpiRow").style.display = "";
+      const left = Math.max(0, goal - live);
+      const pct = goal ? live / goal * 100 : 0;
+      $("#kpiDone").textContent = mm;
+      $("#kpiLeft").textContent = Math.ceil(left);
+      $("#kpiPct").textContent = pct.toFixed(1);
+      if (LIVE.rate > 0.2){
+        const hours = left / LIVE.rate / 60;
+        $("#kpiEta").textContent = hours >= 1 ? hours.toFixed(1) : hours.toFixed(2);
+      } else {
+        $("#kpiEta").textContent = "--";
+      }
+    } else {
+      $("#totalBox").style.display = "none";
+      $("#kpiRow").style.display = "none";
+    }
+    const srvTotal = keys.reduce((s, k) => s + Number((st.progress[k] || {}).server || 0), 0);
+    $("#progHint").textContent = srvTotal > 0
+      ? `平台合计 ${(srvTotal / 60).toFixed(2)} 小时 · 本地 ${(totalMin / 60).toFixed(2)} 小时`
+      : `合计 ${(totalMin / 60).toFixed(2)} 小时`;
+  } else {
+    pb.innerHTML = `<div class="empty">${running ? "正在初始化…" : "尚未开始"}</div>`;
+    $("#progHint").textContent = "";
+  }
+
+  // 日志
+  const logs = st.logs || [];
+  if (logs.length !== lastLogLen){
+    lastLogLen = logs.length;
+    const box = $("#log");
+    if (!logs.length){
+      box.innerHTML = `<span class="t">--:--:--</span><span style="color:#7d8798">等待任务… 先点 ① 登录</span>`;
+    } else {
+      box.innerHTML = logs.map(l => {
+        let cls = "";
+        if (/\[✓\]|✔|完成/.test(l.m)) cls = "ok";
+        else if (/\[x\]|\[!\]|失败|出错/.test(l.m)) cls = "err";
+        else if (/\[i\]/.test(l.m)) cls = "warn";
+        return `<div><span class="t">${l.t}</span><span class="${cls}">${esc(l.m)}</span></div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+    $("#logHint").textContent = logs.length ? `${logs.length} 行` : "";
+  }
+
+  if (st.status === "error" && st.error){
+    toast("任务失败：" + st.error, 5000);
+  }
+
+  if (st.task === "report"){
+    renderReport(st);
+  }
+}
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, m =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+/* ---------------- 报告：图片和表格直接显示在软件里 ---------------- */
+function renderReport(st){
+  const res = st.result || {};
+  const shots = res.shots || [];
+  const card = $("#reportCard");
+  if (!shots.length && !res.center){
+    if (st.status !== "running") card.style.display = "none";
+    return;
+  }
+  card.style.display = "";
+  const sum = Number(res.sum_minutes || 0);
+  const need = Number(res.need_minutes || 0);
+  $("#reportHint").textContent = need
+    ? `平台合计 ${sum} 分钟 / 目标 ${need} 分钟`
+    : `平台合计 ${sum} 分钟`;
+
+  const rows = shots.map(s => `
+    <tr>
+      <td><b>${esc(s.course)}</b></td>
+      <td>${esc(s.progress || "?")}</td>
+      <td>${Number(s.minutes || 0)} 分钟</td>
+      <td>${Number(s.count || 0)}</td>
+      <td>${Number(s.minutes || 0) > 0
+            ? '<span class="ok-tag">已记录</span>'
+            : '<span class="bad-tag">0 分钟</span>'}</td>
+    </tr>`).join("");
+
+  $("#reportTable").innerHTML = `
+    <table class="rep">
+      <thead><tr><th>课程</th><th>课时进度</th><th>视频学习时长</th><th>观看个数</th><th>状态</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  const imgs = [];
+  if (res.center) imgs.push({ img: res.center, cap: "个人中心主页", meta: "" });
+  shots.forEach(s => {
+    if (s.img) imgs.push({ img: s.img, cap: s.course, meta: (s.minutes || 0) + " 分钟" });
+  });
+  $("#reportShots").innerHTML = imgs.map(x => `
+    <div class="shot">
+      <img src="${x.img}" loading="lazy" onclick="window.open('${x.img}','_blank')">
+      <div class="cap"><span>${esc(x.cap)}</span><b>${esc(x.meta)}</b></div>
+    </div>`).join("");
+}
+
+/* ---------------- 动作 ---------------- */
+async function startTask(url, okMsg){
+  const body = payload();
+  if (url === "/api/run"){
+    const ready = body.courses.filter(c => c.term_url || c.name);
+    if (!ready.length){ toast("先填课程名字或学习页地址"); return; }
+    body.courses = ready;
+  }
+  if (url === "/api/report"){
+    const ready = body.courses.filter(c => c.term_url);
+    if (!ready.length){ toast("先点 ② 定位课程，或手动填学习页地址"); return; }
+    body.courses = ready;
+  }
+  const r = await fetch(url, {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(Object.assign(body, {save:true})),
+  });
+  const j = await r.json().catch(()=>({}));
+  if (!(r.ok && j.ok !== false)){ toast(j.error || "启动失败"); return; }
+  toast(okMsg);
+  lastLogLen = -1;
+  poll();
+}
+
+$("#btnLogin").onclick = () => startTask("/api/login", "浏览器已打开，请完成登录");
+$("#btnDiscover").onclick = async () => {
+  await startTask("/api/discover", "正在按名字找课…");
+  watchDiscover();
+};
+$("#btnRun").onclick = () => startTask("/api/run", "开始挂课，日志会实时更新");
+$("#btnSync").onclick = () => startTask("/api/sync", "正在读取平台学习时长…");
+$("#btnReport").onclick = () => startTask("/api/report", "正在抓取学习时长并截图…");
+$("#btnStop").onclick = async () => { await fetch("/api/stop", {method:"POST"}); toast("已请求停止"); };
+
+/* 等 ② 结束，把匹配到的地址写回表格 */
+let watchTimer = null;
+function watchDiscover(){
+  clearInterval(watchTimer);
+  watchTimer = setInterval(async () => {
+    let st;
+    try { st = await (await fetch("/api/state")).json(); } catch(e){ return; }
+    if (!["done","error"].includes(st.status)) return;
+    clearInterval(watchTimer);
+    applyMatches(st);
+  }, 1500);
+}
+
+function applyMatches(st){
+  const ms = st?.result?.matches;
+  if (!Array.isArray(ms) || !ms.length){ return; }
+  const rows = $$("#courseBody tr");
+  let filled = 0, miss = [];
+  ms.forEach(m => {
+    const tr = rows.find(t => t.querySelector(".c-name").value.trim() === m.query);
+    if (!tr) return;
+    if (m.ok){
+      tr.querySelector(".c-url").value = m.term_url;
+      filled++;
+    } else {
+      miss.push(m.query);
+    }
+  });
+  collect(); save();
+  if (filled) toast(`已自动填入 ${filled} 门课程地址` + (miss.length ? `，${miss.length} 门没找到` : ""), 3600);
+  else if (miss.length) toast(`没找到：${miss.join("、")}`, 4200);
+}
+
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    await fetch("/api/config", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(payload()),
+    });
+  }, 400);
+}
+
+/* ---------------- 绑定 ---------------- */
+$("#addRow").onclick = () => {
+  const tr = rowEl({name:"", term_url:"", target_minutes: Number($("#setPerMin").value) || 135});
+  $("#courseBody").appendChild(tr);
+  collect(); save();
+};
+$("#fillDemo").onclick = () => {
+  const names = ["理解马克思","马克思主义经典著作领读","马克思主义哲学史",
+                 "马克思主义中国化原著导读","21世纪国外马克思主义哲学若干重大问题研究"];
+  const body = $("#courseBody");
+  body.innerHTML = "";
+  names.forEach(n => body.appendChild(rowEl({
+    name:n, term_url:"", target_minutes: Number($("#setPerMin").value) || 135})));
+  collect(); save();
+  toast("已填入 5 门课名称，补上每门的学习页地址即可");
+};
+$$(".speed").forEach(b => b.onclick = () => { SPEED = Number(b.dataset.v); markSpeed(); save(); });
+$$(".par").forEach(b => b.onclick = () => { PAR = Number(b.dataset.v); markPar(); save(); });
+$("#setPar").addEventListener("input", () => {
+  const v = Math.max(1, Math.min(16, Number($("#setPar").value) || 1));
+  PAR = v;
+  $$(".par").forEach(b => b.classList.toggle("primary", Number(b.dataset.v) === v));
+  save();
+});
+["#setHeadless","#setMute","#setSkip","#setTotal","#setPerMin"].forEach(s => {
+  $(s).addEventListener("change", save);
+});
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !$("#btnRun").disabled){
+    $("#btnRun").click();
+  }
+});
+
+/* ---------------- 启动 ---------------- */
+(async () => {
+  await getConfig();
+  poll();
+  pollTimer = setInterval(poll, 1000);
+  // 界面文件更新后自动刷新，不用手动关开窗口
+  let VER = null;
+  setInterval(async () => {
+    try {
+      const r = await fetch("/api/version");
+      const j = await r.json();
+      if (VER === null) { VER = j.v; return; }
+      if (j.v !== VER) location.reload();
+    } catch (e) {}
+  }, 5000);
+})();
+</script>
+</body>
+</html>
